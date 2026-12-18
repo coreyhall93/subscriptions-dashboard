@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Subscriptions</title>
+<style>
+:root{
+  --bg:#fff; --fg:#0a0a0a; --muted:#737373; --muted-bg:#f5f5f5; --border:#e5e5e5; --border-strong:#d4d4d4;
+  --radius:6px; --green:#15803d; --red:#b91c1c;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;margin:0;font-weight:600;letter-spacing:-.01em}
+h3{font-size:13px;margin:0;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.layout{display:block}
+section{margin-top:28px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr;gap:0;margin-top:14px}
+.stat{padding:12px 14px;border-bottom:1px solid var(--border)}
+.stat:last-child{border-bottom:0}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat .value{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
+.stat .sub{font-size:12px;color:var(--muted);margin-top:2px}
+nav.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav.tabs a{flex:none;font-size:13px;color:var(--fg);text-decoration:none;border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;background:#fff}
+nav.tabs a:hover{background:var(--muted-bg)}
+
+/* logo */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;max-width:92px;padding:0 7px;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.logo img{width:20px;height:20px;object-fit:contain;display:block}
+.logo img.wide{width:30px}
+.logo .wm{font-size:11px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--border);border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;color:var(--fg);background:#fff}
+.badge.solid{background:var(--fg);color:#fff;border-color:var(--fg)}
+.badge.soft{background:var(--muted-bg)}
+.badge.dup{border-color:var(--fg)}
+.tags{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+
+/* board rows */
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.rows>li:last-child .row,.rows>li:last-child.row{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .name{font-weight:500;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .meta{font-size:12px;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.row .price{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.row .price .p{font-weight:500}
+.row .price .ps{font-size:11px;color:var(--muted)}
+.row.off .name,.row.off .price .p{color:var(--muted)}
+.row.off .price .p{text-decoration:line-through}
+.row .changed{font-size:11px;color:var(--fg);font-weight:500}
+.board-row{flex-wrap:wrap}
+.board-row .ctl{flex:none}
+
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;background:#fff}
+.seg button{appearance:none;border:0;background:#fff;color:var(--fg);font:500 12px/1 var(--font);padding:8px 10px;min-width:58px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border-strong)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
+
+.btn{appearance:none;border:1px solid var(--border-strong);background:#fff;color:var(--fg);font:500 13px/1 var(--font);padding:8px 12px;border-radius:var(--radius);cursor:pointer}
+.btn:hover{background:var(--muted-bg)}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+
+/* calculator: mobile bottom bar */
+.calc{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.calc-inner{max-width:1180px;margin:0 auto}
+.calc .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calc .k{font-size:11px;color:var(--muted)}
+.calc .v{font-size:17px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.calc .y{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.calc .note{font-size:11px;color:var(--muted)}
+.calc .long{display:none}
+.pos{color:var(--green)} .neg{color:var(--red)}
+
+/* all subscriptions */
+details.item{border-bottom:1px solid var(--border)}
+details.item:last-child{border-bottom:0}
+details.item>summary{list-style:none;cursor:pointer}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary .row{border-bottom:0}
+details.item>summary:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.chev{flex:none;width:16px;height:16px;color:var(--muted);transition:transform .15s}
+details[open] .chev{transform:rotate(90deg)}
+.detail{padding:4px 12px 14px 58px;font-size:13px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:0}
+.kv dt{color:var(--muted);font-size:12px;padding-top:1px}
+.kv dd{margin:0}
+.kv ul{margin:0;padding-left:16px}
+.cat-head{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--muted-bg);border-radius:var(--radius) var(--radius) 0 0}
+.cat{margin-bottom:14px}
+
+/* linked */
+.chains{display:grid;gap:12px}
+.chain .node{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.chain .link{display:flex;align-items:center;gap:8px;padding:2px 12px 2px 29px;font-size:12px;color:var(--muted)}
+.chain .link .line{flex:none;width:1px;height:22px;background:var(--border-strong);margin-right:18px}
+.chain .chain-foot{border-top:1px solid var(--border);padding:8px 12px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* insights */
+.insights{list-style:none;margin:0;padding:0}
+.insights li{padding:12px 14px;border-bottom:1px solid var(--border)}
+.insights li:last-child{border-bottom:0}
+.insights .t{font-weight:600;font-size:13px}
+.insights .l{margin-top:2px}
+.insights .s{font-size:12px;color:var(--muted);margin-top:4px}
+.renewals{list-style:none;padding:0;margin:6px 0 0}
+.renewals li{display:grid;grid-template-columns:64px 1fr auto;gap:8px;padding:3px 0;border:0;font-size:13px}
+
+footer{margin:32px 0 8px;font-size:12px;color:var(--muted)}
+
+@media (min-width:640px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat{border-bottom:0;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:0}
+  .board-row{flex-wrap:nowrap}
+}
+@media (min-width:1000px){
+  body{padding-bottom:0}
+  .wrap{padding:24px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+  .calc{position:sticky;top:16px;left:auto;right:auto;bottom:auto;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:28px}
+  .calc .grid{grid-template-columns:1fr;gap:12px}
+  .calc .v{font-size:22px}
+  .calc .long{display:block}
+  .calc .foot{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <h1>Subscriptions</h1>
+      <span class="muted small" id="asof"></span>
+    </div>
+    <div class="card stats" id="stats"></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#board">Keep / Cancel</a>
+      <a href="#linked">Linked</a>
+      <a href="#all">All by category</a>
+      <a href="#insights">Insights</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section id="board" aria-labelledby="board-h">
+        <div class="section-head">
+          <h2 id="board-h">Keep / Cancel</h2>
+          <span class="muted small">Planning only. Nothing here changes a real account.</span>
+        </div>
+        <ul class="card rows" id="board-list"></ul>
+      </section>
+
+      <section id="linked" aria-labelledby="linked-h">
+        <div class="section-head">
+          <h2 id="linked-h">Linked and duplicate</h2>
+        </div>
+        <div class="chains" id="chains"></div>
+      </section>
+
+      <section id="all" aria-labelledby="all-h">
+        <div class="section-head">
+          <h2 id="all-h">All subscriptions</h2>
+          <span class="muted small" id="all-count"></span>
+        </div>
+        <div id="cats"></div>
+      </section>
+
+      <section id="insights" aria-labelledby="ins-h">
+        <div class="section-head">
+          <h2 id="ins-h">Insights</h2>
+          <span class="muted small">Computed from the data</span>
+        </div>
+        <ul class="card insights" id="insight-list"></ul>
+      </section>
+
+      <footer id="foot"></footer>
+    </main>
+
+    <aside class="calc" id="calc" aria-label="Calculator" aria-live="polite">
+      <div class="calc-inner">
+        <h3 class="long" style="margin-bottom:10px">Calculator</h3>
+        <div class="grid">
+          <div><div class="k">Kept / mo</div><div class="v" id="c-kept"></div><div class="y" id="c-kept-y"></div></div>
+          <div><div class="k">Saved / mo</div><div class="v" id="c-saved"></div><div class="y" id="c-saved-y"></div></div>
+          <div><div class="k">Current / mo</div><div class="v" id="c-cur"></div><div class="y" id="c-cur-y"></div></div>
+        </div>
+        <div class="foot">
+          <div class="note" id="c-note"></div>
+          <button class="btn" id="reset" type="button">Reset to current</button>
+        </div>
+        <p class="note long" id="c-long" style="margin:10px 0 0"></p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="data">{"as_of":"2026-12-18","links":[{"from":"google-ai-pro","label":"includes","to":"youtube-premium-lite"},{"from":"youtube-premium-lite","label":"duplicates - Google says full benefits already come from the other membership","to":"youtube-premium-family"},{"from":"sams-club-plus","label":"linked to","to":"walmart-plus"},{"from":"walmart-plus","label":"provides","to":"paramount-plus"},{"from":"verizon-apple-music","label":"same service, Margaret's line","to":"apple-music"},{"from":"icloud-plus","label":"storage overlap: 2 TB iCloud+ vs 5 TB Google, Google side only 36.88 GB used","to":"google-ai-pro"},{"from":"flohockey","label":"both hockey streaming, different leagues","to":"hurricanes-network"}],"source":"Screenshots Corey provided Dec 18, 2026. price_monthly is null when the screenshot did not show a price. Do not guess.","subscriptions":[{"category":"AI","detail":"5x Pro usage every 5 hours and every week","ends":"2026-12-19","id":"claude-max","name":"Claude Max plan","price_monthly":null,"provider":"Anthropic","screenshot":"claude-max-plan.png","status":"canceling"},{"category":"AI coding","detail":"20x Everyday usage, Muse Wonder Full, early access, higher uploads. Account coreyhall93@gmail.com","ends":"2027-01-08","id":"muse-code-power","name":"Muse Code Power Usage","price_monthly":50,"provider":"Meta / Muse","screenshot":"muse-code-power.png","status":"canceled"},{"category":"AI","detail":"Auto-renews Jan 15, 2027","id":"chatgpt-pro","name":"ChatGPT Pro 200","price_monthly":200,"provider":"OpenAI","renews":"2027-01-15","screenshot":"chatgpt-pro-200.png","status":"active"},{"category":"AI","detail":"Weekly included usage 100% used Dec 1-18: Grok Bot 83%, Grok Build 17%. Resets Dec 19, 2026 UTC. Credit usage $18.72, additional usage $0.09.","id":"x-premium","name":"X Subscription Premium (Grok / Grok Bot / Grok Build)","price_monthly":30,"provider":"X","renews":"2027-01-05","screenshot":"x-grok-usage-billing.png","status":"active"},{"category":"AI","detail":"28% used, 356M tokens left, weekly limit resets Dec 21. Additional tokens: 1B left, 0% used, never expires. Next billing Jan 14.","id":"muse-power","name":"Muse Power plan","note":"Price not in screenshot. Memory from Nov 2026 said $20/mo for Muse Power, unverified for this cycle.","price_monthly":null,"provider":"Meta / Muse","renews":"2027-01-14","screenshot":"muse-power-plan.png","status":"active"},{"category":"AI + storage","detail":"$9.99/mo for 2 months with offer, then $19.99/mo. Annual option $199.99/yr. Storage used: 36.88 GB of 5 TB (Photos 35.76, Drive 0.63, Gmail 0.48). Family storage 3 members, 0 GB used by them.","id":"google-ai-pro","includes":["5 TB Google storage","Gemini app, 4x limits, Gemini 4 Neon, Deep Research","Google Flow","Gemini in Gmail, Docs, Vids","Gemini Notebook expanded","YouTube Premium Lite - Individual","Google Home Premium - Standard","Google Health Premium"],"name":"Google AI Pro (5 TB)","price_after_promo":19.99,"price_monthly":9.99,"provider":"Google","screenshot":"google-ai-pro-plan.png","status":"active"},{"category":"Streaming","detail":"Renews $26.99 on Jan 12, 2027. Visa ending 3120.","id":"youtube-premium-family","name":"YouTube Premium Family","price_monthly":26.99,"provider":"YouTube","renews":"2027-01-12","screenshot":"youtube-premium.png","status":"active"},{"category":"Streaming","detail":"Provided by Google One. Google's own notice: 'You're already receiving full benefits from another YouTube membership.'","duplicates":"youtube-premium-family","id":"youtube-premium-lite","linked_to":"google-ai-pro","name":"YouTube Premium Lite - Individual","price_monthly":0,"provider":"YouTube / Google One","screenshot":"youtube-premium.png","status":"included-duplicate"},{"category":"Device cover","id":"applecare-one","name":"AppleCare One","note":"Period as shown in Apple list; screenshot does not label monthly/annual.","price_monthly":49.99,"provider":"Apple","renews":"2027-01-18","screenshot":"apple-subscriptions.png","status":"active"},{"category":"Music","detail":"Shared by Margaret in Apple subscriptions. Also a Verizon perk, see verizon-apple-music.","id":"apple-music","name":"Apple Music","price_monthly":0,"provider":"Apple","screenshot":"apple-subscriptions.png","status":"shared"},{"category":"Music","detail":"Margaret Hall line active. Corey Hall line not added. List $19.99/mo, Verizon saving $6.99/mo, you pay $13/mo.","id":"verizon-apple-music","name":"Apple Music Family via Verizon","price_monthly":13,"provider":"Verizon","screenshot":"verizon-apple-music.png","status":"active"},{"category":"Streaming","id":"apple-tv-peacock","name":"Apple TV and Peacock Premium Plus bundle","price_monthly":22.99,"provider":"Apple","renews":"2027-01-08","screenshot":"apple-subscriptions.png","status":"active"},{"category":"Apps","ends":"2027-01-22","id":"bear-pro","name":"Bear Pro","price_monthly":null,"provider":"Apple / Bear","screenshot":"apple-subscriptions.png","status":"expiring"},{"category":"Apps","detail":"Shared by Margaret","id":"crouton","name":"Crouton: Cooking Companion","price_monthly":0,"provider":"Apple / Crouton","screenshot":"apple-subscriptions.png","status":"shared"},{"category":"Apps","ends":"2026-12-19","id":"dazz-pro","name":"Dazz Pro User","price_monthly":null,"provider":"Apple / Dazz Cam","screenshot":"apple-subscriptions.png","status":"expiring"},{"category":"Apps","ends":"2027-08-02","id":"halide","name":"Halide Mark III - Pro Camera","price_monthly":null,"provider":"Apple / Halide","screenshot":"apple-subscriptions.png","status":"expiring"},{"category":"Storage","id":"icloud-plus","name":"iCloud+ with 2 TB storage","price_monthly":9.99,"provider":"Apple","renews":"2026-12-23","screenshot":"apple-subscriptions.png","status":"active"},{"category":"Health","id":"lose-it","name":"Lose It! Premium","note":"Amount as shown; renewal is ~5 months out, period not labeled in screenshot.","price_monthly":15.99,"provider":"Apple / Lose It!","renews":"2027-05-19","screenshot":"apple-subscriptions.png","status":"active"},{"category":"Apps","ends":"2027-11-05","id":"moonlitt","name":"Moonlitt PRO - Yearly","price_monthly":null,"provider":"Apple / Moonlitt","screenshot":"apple-subscriptions.png","status":"expiring"},{"category":"Apps","id":"structured-pro","name":"Structured Pro","note":"Amount as shown; period not labeled in screenshot.","price_monthly":14.99,"provider":"Apple / Structured","renews":"2027-11-09","screenshot":"apple-subscriptions.png","status":"active"},{"category":"Streaming","detail":"4K, spatial audio, ad-free. Next payment Dec 24, 2026. Visa ending 1802.","id":"netflix-premium","name":"Netflix Premium plan","price_monthly":null,"provider":"Netflix","renews":"2026-12-24","screenshot":"netflix.png","status":"active"},{"category":"Streaming","charged":37.79,"detail":"$34.99/mo list, $37.79 charged with tax. Next charge Dec 24, 2026. Mastercard ending 6143.","id":"disney-hulu-max","name":"Disney+, Hulu, HBO Max Bundle (No Ads) Monthly","price_monthly":34.99,"provider":"Disney","renews":"2026-12-24","screenshot":"disney-hulu-max-bundle.png","status":"active"},{"category":"Streaming - hockey","detail":"Next payment Jul 17, 2027, $119.88. Visa ending 8667.","id":"flohockey","name":"FloHockey Annual Plan","price_annual":119.88,"price_monthly_equiv":9.99,"provider":"FloHockey","renews":"2027-07-17","screenshot":"flohockey.png","status":"active"},{"category":"Streaming - hockey","detail":"$99.99/year via Amazon Pay. Payment method on file: Cross River Bank Visa ending 1802.","id":"hurricanes-network","name":"Hurricanes Hockey Network","price_annual":99.99,"price_monthly_equiv":8.33,"provider":"Prime Video","renews":"2027-10-30","screenshot":"prime-video-hurricanes.png","status":"active"},{"category":"Streaming","detail":"$4.99/month. Renewal Jan 2, 2027. Visa ending 1802. Prime membership itself is separate and its price is not in the screenshots.","id":"prime-video-ultra","name":"Prime Video Ultra (ad-free add-on)","price_monthly":4.99,"provider":"Prime Video","renews":"2027-01-02","screenshot":"prime-video-ultra.png","status":"active"},{"category":"Membership","detail":"Member since 2021. Renews Apr 9, 2027. Linked to Walmart+. Member number omitted from dashboard data on purpose.","id":"sams-club-plus","name":"Sam's Club Plus Membership","price_monthly":null,"provider":"Sam's Club","renews":"2027-04-09","screenshot":"sams-club-plus.png","status":"active"},{"category":"Membership","detail":"Linked to Sam's Club Plus membership, per Sam's Club screenshot.","id":"walmart-plus","linked_to":"sams-club-plus","name":"Walmart+","price_monthly":null,"provider":"Walmart","screenshot":"sams-club-plus.png","status":"linked"},{"category":"Streaming","detail":"Plan is through Walmart. Account email is Margaret's. No separate price in screenshot.","id":"paramount-plus","linked_to":"walmart-plus","name":"Paramount+ Essential","price_monthly":0,"provider":"Paramount+","screenshot":"paramount-plus-walmart.png","status":"included"}]}</script>
+<script>
+(function(){
+"use strict";
+var DATA = JSON.parse(document.getElementById("data").textContent);
+var SUBS = DATA.subscriptions;
+var BY_ID = {}; SUBS.forEach(function(s){ BY_ID[s.id] = s; });
+var STORE_KEY = "subs-dashboard:toggles:v1";
+
+/* ---------- logos (local files only; text wordmark when none) ---------- */
+var LOGOS = {
+  "claude-max": {src:"claude.svg"},
+  "chatgpt-pro": {src:"openai.svg"},
+  "x-premium": {src:"x.svg"},
+  "google-ai-pro": {src:"google.svg"},
+  "youtube-premium-family": {src:"youtube.svg"},
+  "youtube-premium-lite": {src:"youtube.svg"},
+  "applecare-one": {src:"apple.svg"},
+  "apple-music": {src:"applemusic.svg"},
+  "verizon-apple-music": {src:"verizon.svg"},
+  "apple-tv-peacock": {src:"appletv.svg"},
+  "icloud-plus": {src:"icloud.svg"},
+  "netflix-premium": {src:"netflix.svg"},
+  "disney-hulu-max": {src:"disneyplus.svg", wide:true},
+  "hurricanes-network": {src:"primevideo.svg"},
+  "prime-video-ultra": {src:"primevideo.svg"},
+  "sams-club-plus": {src:"samsclub.svg"},
+  "walmart-plus": {src:"walmart.svg"},
+  "paramount-plus": {src:"paramountplus.svg"},
+  "muse-power": {text:"Muse"},
+  "muse-code-power": {text:"Muse"},
+  "bear-pro": {text:"Bear"},
+  "crouton": {text:"Crouton"},
+  "dazz-pro": {text:"Dazz"},
+  "halide": {text:"Halide"},
+  "lose-it": {text:"Lose It!"},
+  "moonlitt": {text:"Moonlitt"},
+  "structured-pro": {text:"Structured"},
+  "flohockey": {text:"FloHockey"}
+};
+
+/* ---------- helpers ---------- */
+function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ var neg = n < 0; n = Math.abs(n); return (neg ? "-" : "") + "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function parseDate(s){ if(!s) return null; var p = s.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtShort(s){ var d = parseDate(s); return d ? MONTHS[d.getMonth()] + " " + d.getDate() : ""; }
+function fmtLong(s){ var d = parseDate(s); return d ? MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() : ""; }
+function daysBetween(a, b){ return Math.round((b - a) / 86400000); }
+
+var AS_OF = parseDate(DATA.as_of);
+var TODAY = (function(){ var n = new Date(); var t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return t > AS_OF ? t : AS_OF; })();
+
+/* monthly amount used by totals and calculator; null = price not in screenshot */
+function monthly(s){
+  if (typeof s.price_monthly === "number") return s.price_monthly;
+  if (typeof s.price_monthly_equiv === "number") return s.price_monthly_equiv;
+  return null;
+}
+function isAnnual(s){ return typeof s.price_annual === "number"; }
+function periodUnlabeled(s){ return !!(s.note && /not label/i.test(s.note)); }
+function isDuplicate(s){ return s.status === "included-duplicate" || !!s.duplicates; }
+var CANCEL_STATUSES = {canceling:1, canceled:1, expiring:1};
+function defaultKeep(s){ return !CANCEL_STATUSES[s.status]; }
+
+function statusLabel(s){
+  switch(s.status){
+    case "active": return "Active";
+    case "canceling": return "Canceling" + (s.ends ? " " + fmtShort(s.ends) : "");
+    case "canceled": return "Canceled" + (s.ends ? ", active until " + fmtShort(s.ends) : "");
+    case "expiring": return "Expiring";
+    case "shared": return "Shared";
+    case "included": return "Included";
+    case "included-duplicate": return "Included";
+    case "linked": return "Linked";
+    default: return s.status;
+  }
+}
+function statusBadges(s){
+  var cls = s.status === "active" ? "badge solid" : (CANCEL_STATUSES[s.status] ? "badge" : "badge soft");
+  var out = '<span class="' + cls + '">' + esc(statusLabel(s)) + '</span>';
+  if (isDuplicate(s)) out += '<span class="badge dup">Duplicate</span>';
+  return '<span class="tags">' + out + '</span>';
+}
+function dateLabel(s){
+  if (s.renews) return "Renews " + fmtLong(s.renews);
+  if (s.ends) return "Ends " + fmtLong(s.ends);
+  return "No date in screenshot";
+}
+function priceParts(s){
+  var m = monthly(s);
+  if (isAnnual(s)) return {p: money(s.price_annual) + "/yr", sub: money(s.price_monthly_equiv) + "/mo equiv"};
+  if (m === null) return {p: "Price not in screenshot", sub: "", none: true};
+  if (m === 0) return {p: "$0", sub: s.status === "shared" ? "shared" : "included"};
+  var sub = "";
+  if (typeof s.price_after_promo === "number") sub = "then " + money(s.price_after_promo) + "/mo";
+  else if (typeof s.charged === "number") sub = money(s.charged) + " charged w/ tax";
+  else if (periodUnlabeled(s)) sub = "period not labeled";
+  return {p: money(m) + "/mo", sub: sub};
+}
+function priceHTML(s){
+  var pp = priceParts(s);
+  return '<div class="price"><div class="p' + (pp.none ? ' small muted' : '') + '">' + esc(pp.p) + '</div>' +
+    (pp.sub ? '<div class="ps">' + esc(pp.sub) + '</div>' : '') + '</div>';
+}
+function logoHTML(s){
+  var l = LOGOS[s.id];
+  if (l && l.src) return '<span class="logo"><img src="logos/' + esc(l.src) + '" alt="' + esc(s.provider) + '"' + (l.wide ? ' class="wide"' : '') + ' loading="lazy"></span>';
+  var text = (l && l.text) || s.provider;
+  return '<span class="logo" aria-label="' + esc(s.provider) + '"><span class="wm">' + esc(text) + '</span></span>';
+}
+function firstSentence(t){
+  if (!t) return "";
+  var m = t.match(/^(.+?\.)(\s|$)/);
+  return m ? m[1] : t;
+}
+function paymentLast4(s){
+  var out = [], re = /((?:Cross River Bank )?(?:Visa|Mastercard|Amex|American Express|Discover))\s+ending\s+(\d{4})/gi, m;
+  var t = s.detail || "";
+  while ((m = re.exec(t))) out.push(m[1] + " ending " + m[2]);
+  return out;
+}
+
+/* ---------- state ---------- */
+var state = {};
+function loadState(){
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ saved = {}; }
+  SUBS.forEach(function(s){
+    state[s.id] = (typeof saved[s.id] === "boolean") ? saved[s.id] : defaultKeep(s);
+  });
+}
+function saveState(){
+  var diff = {};
+  SUBS.forEach(function(s){ if (state[s.id] !== defaultKeep(s)) diff[s.id] = state[s.id]; });
+  try {
+    if (Object.keys(diff).length) localStorage.setItem(STORE_KEY, JSON.stringify(diff));
+    else localStorage.removeItem(STORE_KEY);
+  } catch(e){}
+}
+
+/* ---------- header ---------- */
+function currentItems(){ return SUBS.filter(defaultKeep); }
+function renderHeader(){
+  document.getElementById("asof").textContent = "Data as of " + fmtLong(DATA.as_of);
+  var cur = currentItems();
+  var priced = cur.filter(function(s){ return monthly(s) !== null; });
+  var excluded = cur.filter(function(s){ return monthly(s) === null; });
+  var total = priced.reduce(function(a, s){ return a + monthly(s); }, 0);
+
+  var count = function(fn){ return SUBS.filter(fn).length; };
+  var nActive = count(function(s){ return s.status === "active"; });
+  var nCanceling = count(function(s){ return s.status === "canceling" || s.status === "canceled"; });
+  var nExpiring = count(function(s){ return s.status === "expiring"; });
+  var nOther = count(function(s){ return /shared|included|linked/.test(s.status); });
+
+  var upcoming = SUBS.filter(function(s){ return s.renews && defaultKeep(s) && parseDate(s.renews) >= TODAY; })
+    .sort(function(a, b){ return parseDate(a.renews) - parseDate(b.renews); });
+  var next = upcoming[0];
+  var sameDay = next ? upcoming.filter(function(s){ return s.renews === next.renews; }) : [];
+
+  var html = '';
+  html += '<div class="stat"><div class="label">Known monthly cost, active</div>' +
+    '<div class="value num">' + money(total) + '</div>' +
+    '<div class="sub num">' + money(total * 12) + ' annual equivalent. ' +
+    excluded.length + ' excluded, price not in screenshot (' + esc(excluded.map(function(s){ return shortName(s); }).join(", ")) + ').</div></div>';
+  html += '<div class="stat"><div class="label">Status</div>' +
+    '<div class="value num">' + nActive + ' active</div>' +
+    '<div class="sub">' + nCanceling + ' canceling or canceled, ' + nExpiring + ' expiring, ' + nOther + ' shared, included or linked</div></div>';
+  html += '<div class="stat"><div class="label">Next renewal</div>' +
+    (next ? '<div class="value">' + esc(fmtLong(next.renews)) + '</div>' +
+      '<div class="sub">' + sameDay.map(function(s){ var m = monthly(s); return esc(s.name) + (m === null ? ", price not in screenshot" : ", " + money(m)); }).join("; ") + '</div>'
+      : '<div class="value">None</div>') + '</div>';
+  document.getElementById("stats").innerHTML = html;
+}
+function shortName(s){
+  return s.name.replace(/ (plan|Membership|Premium plan)$/i, "").replace(/ Premium plan$/, "");
+}
+
+/* ---------- board ---------- */
+var CAT_ORDER = ["AI","AI coding","Streaming","Music","Storage","Apps","Health","Device cover","Membership","Hockey"];
+function catOf(s){
+  if (s.category === "AI + storage") return "AI";
+  if (/hockey/i.test(s.category)) return "Hockey";
+  return s.category;
+}
+function boardOrder(){
+  return SUBS.slice().sort(function(a, b){
+    var ma = monthly(a), mb = monthly(b);
+    var ra = ma === null ? -1 : ma, rb = mb === null ? -1 : mb;
+    if (rb !== ra) return rb - ra;
+    return a.name.localeCompare(b.name);
+  });
+}
+function renderBoard(){
+  var html = boardOrder().map(function(s){
+    var keep = state[s.id];
+    var changed = keep !== defaultKeep(s);
+    return '<li class="row board-row' + (keep ? '' : ' off') + '" data-id="' + esc(s.id) + '">' +
+      logoHTML(s) +
+      '<div class="main"><div class="name">' + esc(s.name) + '</div>' +
+        '<div class="meta"><span>' + esc(catOf(s)) + '</span>' + statusBadges(s) +
+        (changed ? '<span class="changed">Changed from current</span>' : '') + '</div></div>' +
+      priceHTML(s) +
+      '<div class="ctl"><div class="seg" role="group" aria-label="Keep or cancel ' + esc(s.name) + '">' +
+        '<button type="button" data-act="keep" aria-pressed="' + keep + '">Keep</button>' +
+        '<button type="button" data-act="cancel" aria-pressed="' + (!keep) + '">Cancel</button>' +
+      '</div></div></li>';
+  }).join("");
+  document.getElementById("board-list").innerHTML = html;
+}
+
+/* ---------- calculator ---------- */
+function renderCalc(){
+  var cur = 0, kept = 0, keptUnknown = 0, unlabeled = 0, annualKept = 0;
+  SUBS.forEach(function(s){
+    var m = monthly(s);
+    if (defaultKeep(s) && m !== null) cur += m;
+    if (state[s.id]) {
+      if (m === null) keptUnknown++;
+      else {
+        kept += m;
+        if (periodUnlabeled(s)) unlabeled++;
+        if (isAnnual(s)) annualKept++;
+      }
+    }
+  });
+  var saved = cur - kept;
+  document.getElementById("c-kept").textContent = money(kept);
+  document.getElementById("c-kept-y").textContent = money(kept * 12) + "/yr equiv";
+  var sv = document.getElementById("c-saved");
+  sv.textContent = saved < 0 ? "+" + money(-saved) + " added" : money(saved);
+  sv.className = "v " + (saved > 0.004 ? "pos" : (saved < -0.004 ? "neg" : ""));
+  document.getElementById("c-saved-y").textContent = (saved < 0 ? money(-saved * 12) + "/yr added" : money(saved * 12) + "/yr equiv");
+  document.getElementById("c-cur").textContent = money(cur);
+  document.getElementById("c-cur-y").textContent = money(cur * 12) + "/yr equiv";
+  document.getElementById("c-note").textContent = keptUnknown ? keptUnknown + " kept without price, not counted" : "All kept items priced";
+  var long = [];
+  long.push("Annual plans count at their monthly equivalent (" + annualKept + " kept). Annual figures are monthly x 12.");
+  if (unlabeled) long.push(unlabeled + " kept amount" + (unlabeled > 1 ? "s have" : " has") + " no period label in the screenshot and count as monthly.");
+  long.push("Canceling, canceled and expiring items start on Cancel and add $0.");
+  document.getElementById("c-long").textContent = long.join(" ");
+}
+
+/* ---------- linked ---------- */
+function isPairLink(l){ return /overlap|both/i.test(l.label); }
+function buildChains(){
+  var chainLinks = DATA.links.filter(function(l){ return !isPairLink(l); });
+  var tos = {}; chainLinks.forEach(function(l){ tos[l.to] = 1; });
+  var chains = [];
+  chainLinks.forEach(function(l){
+    if (tos[l.from]) return;
+    var seq = [l.from], labels = [], cur = l, guard = 0;
+    while (cur && guard++ < 20) {
+      labels.push(cur.label); seq.push(cur.to);
+      var nextFrom = cur.to;
+      cur = chainLinks.filter(function(x){ return x.from === nextFrom; })[0];
+    }
+    chains.push({type:"chain", ids:seq, labels:labels});
+  });
+  DATA.links.filter(isPairLink).forEach(function(l){ chains.push({type:"pair", ids:[l.from, l.to], labels:[l.label]}); });
+  return chains;
+}
+function nodeHTML(s){
+  return '<div class="node">' + logoHTML(s) +
+    '<div class="main" style="flex:1;min-width:0"><div style="font-weight:500">' + esc(s.name) + '</div>' +
+    '<div class="meta small muted" style="margin-top:2px">' + statusBadges(s) + '</div></div>' + priceHTML(s) + '</div>';
+}
+function renderLinked(){
+  var html = buildChains().map(function(c){
+    var parts = [], known = 0, unknown = 0;
+    c.ids.forEach(function(id, i){
+      var s = BY_ID[id];
+      if (!s) return;
+      if (i > 0) {
+        var lab = c.labels[i - 1];
+        var isDup = /duplicate/i.test(lab);
+        parts.push('<div class="link"><span class="line"></span>' +
+          (c.type === "pair" ? '<span class="badge soft">vs</span>' : '') +
+          (isDup ? '<span class="badge dup">Duplicate</span>' : '') +
+          '<span>' + esc(lab) + '</span></div>');
+      }
+      parts.push(nodeHTML(s));
+      var m = monthly(s);
+      if (defaultKeep(s)) { if (m === null) unknown++; else known += m; }
+    });
+    var title = c.ids.map(function(id){ return BY_ID[id] ? shortName(BY_ID[id]) : id; }).join(c.type === "pair" ? " vs " : " \u2192 ");
+    return '<div class="card chain"><div class="cat-head"><h3>' + esc(title) + '</h3></div>' + parts.join("") +
+      '<div class="chain-foot"><span>Combined known: <span class="num">' + money(known) + '/mo</span></span>' +
+      (unknown ? '<span>' + unknown + ' without price</span>' : '') + '</div></div>';
+  }).join("");
+  document.getElementById("chains").innerHTML = html;
+}
+
+/* ---------- all by category ---------- */
+var CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>';
+function detailHTML(s){
+  var rows = [];
+  if (s.detail) rows.push(["Detail", esc(s.detail)]);
+  if (s.includes && s.includes.length) rows.push(["Includes", "<ul>" + s.includes.map(function(i){ return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>"]);
+  var price = [];
+  if (typeof s.price_monthly === "number") price.push(money(s.price_monthly) + "/mo");
+  if (isAnnual(s)) price.push(money(s.price_annual) + "/yr (" + money(s.price_monthly_equiv) + "/mo equiv)");
+  if (typeof s.price_after_promo === "number") price.push("after promo " + money(s.price_after_promo) + "/mo");
+  if (typeof s.charged === "number") price.push("charged " + money(s.charged) + " with tax");
+  rows.push(["Price", price.length ? esc(price.join(", ")) : "Price not in screenshot"]);
+  var pay = paymentLast4(s);
+  if (pay.length) rows.push(["Payment", esc(pay.join(", "))]);
+  rows.push(["Status", esc(statusLabel(s)) + (isDuplicate(s) ? " (Duplicate)" : "")]);
+  rows.push(["Date", esc(dateLabel(s))]);
+  if (s.linked_to && BY_ID[s.linked_to]) rows.push(["Linked to", esc(BY_ID[s.linked_to].name)]);
+  if (s.duplicates && BY_ID[s.duplicates]) rows.push(["Duplicates", esc(BY_ID[s.duplicates].name)]);
+  if (s.note) rows.push(["Note", esc(s.note)]);
+  rows.push(["Provider", esc(s.provider)]);
+  rows.push(["Source", esc(s.screenshot)]);
+  return '<dl class="kv">' + rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>";
+}
+function renderAll(){
+  var groups = {};
+  SUBS.forEach(function(s){ (groups[catOf(s)] = groups[catOf(s)] || []).push(s); });
+  var cats = CAT_ORDER.filter(function(c){ return groups[c]; }).concat(Object.keys(groups).filter(function(c){ return CAT_ORDER.indexOf(c) < 0; }));
+  document.getElementById("all-count").textContent = SUBS.length + " items";
+  document.getElementById("cats").innerHTML = cats.map(function(c){
+    var items = groups[c];
+    var known = items.filter(defaultKeep).reduce(function(a, s){ var m = monthly(s); return a + (m === null ? 0 : m); }, 0);
+    return '<div class="card cat"><div class="cat-head"><h3>' + esc(c) + ' <span class="muted" style="font-weight:400">' + items.length + '</span></h3>' +
+      '<span class="small muted num">' + money(known) + '/mo known, active</span></div>' +
+      items.map(function(s){
+        return '<details class="item"><summary><div class="row">' + logoHTML(s) +
+          '<div class="main"><div class="name">' + esc(s.name) + '</div>' +
+          '<div class="meta">' + (s.detail ? '<span>' + esc(firstSentence(s.detail)) + '</span>' : '') + '</div>' +
+          '<div class="meta">' + statusBadges(s) + '<span>' + esc(dateLabel(s)) + '</span></div></div>' +
+          priceHTML(s) + CHEV + '</div></summary><div class="detail">' + detailHTML(s) + '</div></details>';
+      }).join("") + '</div>';
+  }).join("");
+}
+
+/* ---------- insights ---------- */
+function pct(re, t){ var m = (t || "").match(re); return m ? m[1] : null; }
+function renderInsights(){
+  var out = [];
+
+  // AI stack
+  var ai = SUBS.filter(function(s){ return /^AI/.test(s.category); });
+  var aiActive = ai.filter(defaultKeep);
+  var aiKnown = aiActive.filter(function(s){ return monthly(s) !== null; });
+  var aiSum = aiKnown.reduce(function(a, s){ return a + monthly(s); }, 0);
+  var aiUnknown = aiActive.filter(function(s){ return monthly(s) === null; });
+  var usage = [];
+  var x = BY_ID["x-premium"];
+  if (x) { var xu = pct(/(\d+)% used/, x.detail), gb = pct(/Grok Bot (\d+)%/, x.detail);
+    if (xu) usage.push("X weekly usage " + xu + "% used" + (gb ? " (Grok Bot " + gb + "%)" : "")); }
+  var mp = BY_ID["muse-power"];
+  if (mp) { var mu = pct(/^(\d+)% used/, mp.detail), extra = (mp.detail || "").match(/Additional tokens: (\S+) left, (\d+)% used/);
+    if (mu) usage.push("Muse Power " + mu + "% used" + (extra ? ", " + extra[1] + " additional tokens at " + extra[2] + "% used" : "")); }
+  ai.filter(function(s){ return CANCEL_STATUSES[s.status]; }).forEach(function(s){
+    var m = monthly(s);
+    var sl = statusLabel(s); usage.push(shortName(s) + " " + sl.charAt(0).toLowerCase() + sl.slice(1) + (m ? " (" + money(m) + "/mo, not counted)" : ""));
+  });
+  out.push({t:"AI stack",
+    l: ai.length + " AI subscriptions, " + aiActive.length + " current. Known cost " + money(aiSum) + "/mo (" + money(aiSum * 12) + "/yr) from " +
+      aiKnown.map(function(s){ return shortName(s) + " " + money(monthly(s)); }).join(", ") + "." +
+      (aiUnknown.length ? " " + aiUnknown.map(shortName).join(", ") + ": price not in screenshot." : ""),
+    s: usage.join(". ") + "."});
+
+  // Streaming stack
+  var st = SUBS.filter(function(s){ return /^Streaming/.test(s.category) && defaultKeep(s); });
+  var stKnown = st.filter(function(s){ return monthly(s) !== null && monthly(s) > 0; });
+  var stSum = stKnown.reduce(function(a, s){ return a + monthly(s); }, 0);
+  var stUnknown = st.filter(function(s){ return monthly(s) === null; });
+  var stFree = st.filter(function(s){ return monthly(s) === 0; });
+  out.push({t:"Streaming stack",
+    l: st.length + " current streaming items (incl. hockey), known cost " + money(stSum) + "/mo (" + money(stSum * 12) + "/yr) across " + stKnown.length + " paid." +
+      (stUnknown.length ? " " + stUnknown.map(shortName).join(", ") + ": price not in screenshot." : ""),
+    s: stKnown.slice().sort(function(a, b){ return monthly(b) - monthly(a); }).map(function(s){ return shortName(s) + " " + money(monthly(s)); }).join(", ") +
+      (stFree.length ? ". $0: " + stFree.map(shortName).join(", ") : "") + "."});
+
+  // Google storage
+  var g = BY_ID["google-ai-pro"];
+  if (g) {
+    var gm = (g.detail || "").match(/Storage used: ([\d.]+) GB of ([\d.]+) TB/);
+    var br = (g.detail || "").match(/\(([^)]*)\)/);
+    var ic = BY_ID["icloud-plus"];
+    if (gm) {
+      var used = parseFloat(gm[1]), capTB = parseFloat(gm[2]);
+      var p = used / (capTB * 1000) * 100;
+      out.push({t:"Google storage",
+        l: gm[1] + " GB used of " + gm[2] + " TB (" + p.toFixed(2) + "%)." + (br ? " " + br[1] + "." : ""),
+        s: ic ? shortName(ic) + " is also current at " + money(monthly(ic)) + "/mo, renews " + fmtLong(ic.renews) + ". Saving if iCloud+ canceled: " + money(monthly(ic)) + "/mo (" + money(monthly(ic) * 12) + "/yr)." : ""});
+    }
+    if (typeof g.price_after_promo === "number" && typeof g.price_monthly === "number") {
+      out.push({t:"Google AI Pro promo",
+        l: money(g.price_monthly) + "/mo now, " + money(g.price_after_promo) + "/mo after the offer (+" + money(g.price_after_promo - g.price_monthly) + "/mo, +" + money((g.price_after_promo - g.price_monthly) * 12) + "/yr).",
+        s: (function(){ var a = g.detail.match(/Annual option (\$[\d.]+\/yr)/); return a ? "Annual option shown: " + a[1] + "." : ""; })()});
+    }
+  }
+
+  // YouTube duplicate
+  var lite = SUBS.filter(function(s){ return s.duplicates; });
+  lite.forEach(function(d){
+    var other = BY_ID[d.duplicates];
+    if (!other) return;
+    var notice = (d.detail || "").match(/notice: '(.+)'/);
+    var m = monthly(other);
+    out.push({t:"YouTube duplicate",
+      l: (notice ? "Google's notice: \u201C" + notice[1] + "\u201D " : "") + shortName(d) + " comes with " + (BY_ID[d.linked_to] ? shortName(BY_ID[d.linked_to]) : "another plan") + " at $0.",
+      s: shortName(other) + (m !== null ? " is " + money(m) + "/mo" : "") + (other.renews ? ", renews " + fmtLong(other.renews) : "") +
+        (m ? ". Saving if " + shortName(other) + " canceled: " + money(m) + "/mo (" + money(m * 12) + "/yr)." : ".")});
+  });
+
+  // Hockey pair
+  var hk = SUBS.filter(function(s){ return catOf(s) === "Hockey" && defaultKeep(s); });
+  if (hk.length > 1) {
+    var hs = hk.reduce(function(a, s){ return a + (monthly(s) || 0); }, 0);
+    var ha = hk.reduce(function(a, s){ return a + (s.price_annual || 0); }, 0);
+    out.push({t:"Hockey",
+      l: hk.length + " hockey services, " + money(ha) + "/yr combined (" + money(hs) + "/mo equiv).",
+      s: hk.map(function(s){ return shortName(s) + " " + money(s.price_annual) + "/yr, renews " + fmtLong(s.renews); }).join("; ") + "."});
+  }
+
+  // Renewals next 30 days
+  var limit = new Date(TODAY.getTime() + 30 * 86400000);
+  var ren = SUBS.filter(function(s){ var d = parseDate(s.renews); return d && defaultKeep(s) && d >= TODAY && d <= limit; })
+    .sort(function(a, b){ return parseDate(a.renews) - parseDate(b.renews); });
+  function charge(s){ return isAnnual(s) ? s.price_annual : monthly(s); }
+  var renSum = ren.reduce(function(a, s){ return a + (charge(s) || 0); }, 0);
+  var renUnknown = ren.filter(function(s){ return monthly(s) === null; }).length;
+  var ends = SUBS.filter(function(s){ var d = parseDate(s.ends); return d && d >= TODAY && d <= limit; })
+    .sort(function(a, b){ return parseDate(a.ends) - parseDate(b.ends); });
+  out.push({t:"Renewals in the next 30 days",
+    l: ren.length + " renewals through " + fmtLong(limit.getFullYear() + "-" + (limit.getMonth() + 1) + "-" + limit.getDate()) + ", " + money(renSum) + " known charges" + (renUnknown ? ", " + renUnknown + " without price" : "") + ".",
+    html: '<ul class="renewals">' + ren.map(function(s){
+      var m = charge(s);
+      return '<li><span class="num">' + esc(fmtShort(s.renews)) + '</span><span>' + esc(s.name) + '</span><span class="num muted">' + (m === null ? "no price" : esc(money(m))) + '</span></li>';
+    }).join("") + '</ul>',
+    s: ends.length ? "Ending in the same window: " + ends.map(function(s){ return shortName(s) + " " + fmtShort(s.ends); }).join(", ") + "." : ""});
+
+  document.getElementById("insight-list").innerHTML = out.map(function(i){
+    return '<li><div class="t">' + esc(i.t) + '</div><div class="l">' + esc(i.l) + '</div>' + (i.html || "") +
+      (i.s ? '<div class="s">' + esc(i.s) + '</div>' : '') + '</li>';
+  }).join("");
+}
+
+/* ---------- events ---------- */
+document.getElementById("board-list").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-act]");
+  if (!b) return;
+  var li = b.closest("[data-id]");
+  var id = li.getAttribute("data-id");
+  state[id] = b.getAttribute("data-act") === "keep";
+  saveState(); renderBoard(); renderCalc();
+  var again = document.querySelector('#board-list [data-id="' + id + '"] button[data-act="' + b.getAttribute("data-act") + '"]');
+  if (again) again.focus();
+});
+document.getElementById("reset").addEventListener("click", function(){
+  SUBS.forEach(function(s){ state[s.id] = defaultKeep(s); });
+  saveState(); renderBoard(); renderCalc();
+});
+
+document.getElementById("foot").textContent = DATA.source + " Logos: Simple Icons and Wikimedia Commons, stored locally.";
+
+loadState();
+renderHeader();
+renderBoard();
+renderCalc();
+renderLinked();
+renderAll();
+renderInsights();
+})();
+</script>
+</body>
+</html>
