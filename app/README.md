@@ -10,7 +10,7 @@ If `data/subscriptions.json` changes, refresh the embedded copy by replacing the
 
 ## Tabs
 
-The tabs are an ARIA tablist: arrow keys, Home and End all work. The selected tab is in the URL hash (`#renewals`, `#planner`, ...), so links and reloads keep it. With no hash it opens on Overview. On a phone the tab bar sticks to the top and scrolls sideways.
+The tabs are an ARIA tablist: arrow keys, Home and End all work. The selected tab is in the URL hash (`#renewals`, `#calendar`, `#planner`, ...), so links and reloads keep it. With no hash it opens on Overview. On a phone the tab bar sticks to the top and scrolls sideways.
 
 1. **Overview** (default)
    - KPIs:
@@ -41,13 +41,20 @@ The tabs are an ARIA tablist: arrow keys, Home and End all work. The selected ta
    - Items whose period is not labeled (AppleCare One, Lose It!, Structured Pro) show once, tagged **Period not labeled**.
    - End and expiry dates show with "No charge".
    - Google AI Pro and Verizon Apple Music have no charge date in the screenshots. A note says so, and they are not placed on the timeline.
-4. **Connections:** chains and pairs from `links`, each with its combined known cost.
+4. **Calendar:** a month grid of the same renewals and end dates, one month at a time, from the current month through the same month a year on (Dec 2026 to Dec 2027, 13 months). Added Dec 18, 2026 after Corey asked for a calendar or task-timeline view.
+   - **Moving between months:** the arrow buttons step one month, and the strip of month pills jumps to any month. The arrows stop at Dec 2026 and Dec 2027.
+   - **Day cells:** a day with a renewal or end date is a tinted, tappable cell with a small logo tile per item (a letter tile where there is no logo) and that day's known total. A day with an unpriced charge says "+ no price" or "no price". An annual charge is labeled "annual". End dates get an amber ring and "ends"; within 7 days of today the ring and label are red. Today is a green circle, and days before today are dimmed.
+   - **Timeline list:** under the grid on a phone, beside it at 1000px and wider. It lists the shown month's entries in date order on a rail, grouped by day. Each row has the logo tile, name, a status pill, and the amount at its real billing amount. Annual plans show the full annual amount in bold with an **Annual** tag and "per year". Repeats of monthly plans are tagged **Projected**, and unlabeled periods **Period not labeled**, both exactly as on Renewals. End dates show "No charge" with an amber **Ends** or **Expires** tag, red with "tomorrow" or "in N days" when within 7 days.
+   - **Tapping a day** highlights that day in the list and scrolls it into view. Tap it again to clear.
+   - **Same events as Renewals.** Both tabs use one `buildEvents(end)` function. Renewals keeps its 12-month window (to Dec 17, 2027, still $4,260.24). The Calendar runs the same projection to the end of its last month (Dec 31, 2027), so December 2027 is a full month here and a partial one on Renewals.
+   - Google AI Pro and Verizon Apple Music have no charge date in the screenshots, so they are not on the calendar. A note under the grid says so.
+5. **Connections:** chains and pairs from `links`, each with its combined known cost.
    - Google AI Pro → YouTube Premium Lite → YouTube Premium Family, with the duplicate tagged ($36.98).
    - Sam's Club Plus → Walmart+ → Paramount+ ($0 known, 2 without price).
    - Verizon Apple Music → Apple Music ($13).
    - iCloud+ vs Google AI Pro ($19.98).
    - FloHockey vs Hurricanes ($18.32).
-5. **Insights:** computed facts only, with no recommendations.
+6. **Insights:** computed facts only, with no recommendations.
    - AI stack cost and usage (X weekly usage at 100%: Grok Bot 83%, Grok Build 17%; Muse Power 28% used).
    - Claude Max ends Dec 19, 2026.
    - Muse Code Power is canceled but active until Jan 8, 2027.
@@ -57,7 +64,7 @@ The tabs are an ARIA tablist: arrow keys, Home and End all work. The selected ta
    - YouTube duplicate, with Google's notice quoted.
    - Streaming stack.
    - Amounts with no billing period label.
-6. **Planner:** the v1 Keep/Cancel board and calculator, moved here unchanged in behavior.
+7. **Planner:** the v1 Keep/Cancel board and calculator, moved here unchanged in behavior.
    - Toggles default to current status. The calculator updates live.
    - Changes persist in `localStorage` under the same key as v1 (`subs-dashboard:toggles:v1`), so saved toggles carry over. "Reset to current" clears it.
    - The calculator is a bottom bar on a phone and a sticky sidebar on wide screens. It only appears on this tab.
@@ -132,3 +139,18 @@ These items use a **plain text wordmark** because no official logo was found: Mu
   - All six tabs were looked at by eye at both widths in light mode. Dark mode was looked at on the Overview and Planner at phone width.
   - Fixed after looking: cramped subscription rows, month chart labels that pushed bars off the baseline, unstyled prices on Connections, section headings wrapping on a phone, and the hero's next-renewal block on desktop.
 - **Not checked:** a real iPhone. The screenshots use this machine's fallback font, not San Francisco, so line breaks will differ slightly on the phone.
+
+## Checks run (Calendar tab, Dec 18, 2026)
+
+- **Embedded data:** still byte-identical to `data/subscriptions.json`. The JSON and the SPEC files were not edited.
+- **Syntax:** the inline script passed `node --check`.
+- **Headless Chromium** (the sandboxed build on this machine, driven over the DevTools pipe), Calendar tab at 390x844 and 1280 wide in light mode, plus 390 in dark and 820 wide:
+  - No console errors, no broken images and no horizontal overflow. All seven tabs still open at 390 with no overflow.
+  - Seven tabs, Calendar after Renewals. `#calendar` opens it directly.
+  - All 13 months were stepped through. Month totals: Dec 2026 $44.98, Jan $379.94, Feb $329.95, Mar $329.95, Apr $329.95, May $345.94, Jun $329.95, Jul $449.83, Aug $329.95, Sep $329.95, Oct $429.94, Nov $344.94, Dec 2027 $329.95.
+  - The Renewals tab is unchanged: 13 month buckets, 12-month known total $4,260.24.
+  - Looked at by eye: December 2026, January, April and July 2027 on a phone, a selected day on a phone, December 2026 in dark, December 2026 and October 2027 on desktop, December 2027 at 820 wide.
+  - Fixed after looking: the day total in the list repeated the row amount on single-charge days (now only shown when a day has more than one charge), the month summary line broke mid-phrase on a phone, and annual charges were not flagged in the grid cells.
+  - No member numbers, IDs or emails in the Calendar tab's text.
+- Screenshots: `screenshots-v3/lm-calendar.png`, `dm-calendar.png`, `ld-calendar.png`, `ld-calendar-oct.png`.
+- **Not checked:** a real iPhone, keyboard arrow-key movement between day cells (days are reachable with Tab), and dark mode on desktop.

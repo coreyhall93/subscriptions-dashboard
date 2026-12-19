@@ -278,6 +278,92 @@ body.tab-planner .calc{display:block;position:fixed;left:0;right:0;bottom:0;z-in
 .calc .note{font-size:12px;color:var(--hero-mute);line-height:1.4}
 .calc .long{display:none}
 
+/* calendar */
+.cal{padding:18px 8px 12px}
+.cal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 10px}
+.cal-head .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.cal-head h2{font-size:26px;font-weight:760;letter-spacing:-.035em;line-height:1.15;margin-top:4px}
+.cal-head .range{font-size:13px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
+.cal-head .range span{white-space:nowrap}
+.cal-nav{display:flex;gap:6px;flex:none}
+.cal-nav button{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:var(--inset);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cal-nav button:disabled{opacity:.35;cursor:default}
+.cal-nav svg{width:16px;height:16px}
+.cal-strip{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:2px 10px;margin-top:14px}
+.cal-strip::-webkit-scrollbar{display:none}
+.cal-strip button{flex:none;appearance:none;border:0;background:transparent;color:var(--ink-2);font:620 13px/1 var(--font);padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.cal-strip button i{font-style:normal;font-weight:500;opacity:.75;margin-left:3px}
+.cal-strip button:hover{color:var(--ink)}
+.cal-strip button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-dow{margin-top:12px;padding-bottom:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.cd{appearance:none;border:0;margin:0;font:inherit;color:inherit;background:transparent;border-radius:11px;min-height:68px;padding:5px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+button.cd{background:var(--inset);cursor:pointer}
+button.cd:hover{background:color-mix(in srgb, var(--accent-soft) 60%, var(--inset))}
+button.cd[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cd .dn{font-size:12px;font-weight:650;line-height:18px;min-width:18px;height:18px;text-align:center;border-radius:9px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+button.cd .dn{color:var(--ink)}
+.cd.past .dn{opacity:.4}
+.cd.today .dn{background:var(--accent);color:var(--surface);padding:0 5px}
+.cd .dt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px}
+.tile.mini{--s:17px;font-size:10px}
+.cd.many .tile.mini{--s:12px;font-size:8px}
+.tile.mini.ending{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--end)}
+.tile.mini.ending.soon{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--neg)}
+.cd .dt:has(.ending){gap:6px}
+.cd .more{font-size:9px;font-weight:700;color:var(--ink-2)}
+.cd .da{margin-top:auto;font-size:9px;font-weight:680;letter-spacing:-.02em;line-height:1.2;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd .da small{display:block;font-size:inherit;font-weight:600;color:var(--ink-3)}
+.cd .da small.yr{color:var(--accent-ink);font-weight:700}
+.cd .da.none{font-weight:600;color:var(--ink-3)}
+.cd .da.end{color:var(--end-ink)}
+.cd .da.soon{color:var(--neg)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 10px 2px;font-size:12px;color:var(--ink-2);line-height:1.3}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.cal-legend i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.cal-legend i.e{background:none;box-shadow:inset 0 0 0 2px var(--end);border-radius:3px}
+.cal-legend i.s{background:none;box-shadow:inset 0 0 0 2px var(--neg);border-radius:3px}
+.cal-side{margin-top:12px}
+.cal-lh{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line)}
+.cal-lh .mt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.cal-lh .part{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.cal-lh .ms{text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.cal-lh .ms b{font-weight:720;letter-spacing:-.02em;display:block}
+.cal-lh .ms span{font-size:12px;color:var(--ink-2);display:block}
+.tl{list-style:none;margin:0;padding:4px 0 8px}
+.tl-day{position:relative;padding-left:40px;scroll-margin:72px 0 16px}
+.tl-day::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:var(--line-2)}
+.tl-day:first-child::before{top:20px}
+.tl-day:last-child::before{bottom:auto;height:20px}
+.tl-day:only-child::before{display:none}
+.tl-day .dot{position:absolute;left:16px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--surface)}
+.tl-day.end .dot{background:var(--end)}
+.tl-day.soon .dot{background:var(--neg)}
+.tl-day.sel{background:var(--accent-soft)}
+.tl-day.sel .dot{box-shadow:0 0 0 3px var(--accent-soft)}
+.tl-dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 0 0;font-size:13px;font-weight:700;letter-spacing:-.005em}
+.tl-dh span{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-day .rows{padding:0}
+.tl-day .row{padding:9px 16px 11px 0}
+.tl-day .rows>li.row+li.row::before{left:0}
+.chip.flag-end{background:var(--end-soft);color:var(--end-ink)}
+.chip.flag-soon{background:var(--neg-soft);color:var(--neg)}
+@media (min-width:700px){
+  .cal{padding:24px 16px 16px}
+  .cal-head h2{font-size:30px}
+  .cal-dow,.cal-grid{gap:5px}
+  .cal-dow{font-size:11.5px}
+  .cd{min-height:88px;padding:7px 4px 8px;border-radius:14px;gap:6px}
+  .cd .dn{font-size:13px;line-height:20px;height:20px;min-width:20px;border-radius:10px}
+  .tile.mini{--s:24px;font-size:13px}
+  .cd.many .tile.mini{--s:20px;font-size:11px}
+  .cd .da,.cd .more{font-size:12px}
+}
+@media (min-width:1000px){
+  .cal-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+  .cal-side{margin-top:0}
+}
+
 footer{margin:36px 4px 20px;font-size:12px;color:var(--ink-3);line-height:1.5;max-width:80ch}
 
 @media (min-width:700px){
@@ -337,6 +423,7 @@ footer{margin:36px 4px 20px;font-size:12px;color:var(--ink-3);line-height:1.5;ma
       <button type="button" role="tab" id="t-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
       <button type="button" role="tab" id="t-subscriptions" aria-controls="p-subscriptions" data-tab="subscriptions">Subscriptions</button>
       <button type="button" role="tab" id="t-renewals" aria-controls="p-renewals" data-tab="renewals">Renewals</button>
+      <button type="button" role="tab" id="t-calendar" aria-controls="p-calendar" data-tab="calendar">Calendar</button>
       <button type="button" role="tab" id="t-connections" aria-controls="p-connections" data-tab="connections">Connections</button>
       <button type="button" role="tab" id="t-insights" aria-controls="p-insights" data-tab="insights">Insights</button>
       <button type="button" role="tab" id="t-planner" aria-controls="p-planner" data-tab="planner">Planner</button>
@@ -400,6 +487,35 @@ footer{margin:36px 4px 20px;font-size:12px;color:var(--ink-3);line-height:1.5;ma
       </div>
       <p class="ren-note" id="ren-note"></p>
       <div id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section role="tabpanel" id="p-calendar" aria-labelledby="t-calendar" hidden>
+    <div class="sec cal-layout" style="margin-top:14px">
+      <div class="cal-main">
+        <div class="card cal">
+          <div class="cal-head">
+            <div>
+              <div class="k">Renewals and end dates</div>
+              <h2 id="cal-title" aria-live="polite"></h2>
+              <div class="range" id="cal-sub"></div>
+            </div>
+            <div class="cal-nav">
+              <button type="button" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4L6 8l4 4"/></svg></button>
+              <button type="button" id="cal-next" aria-label="Next month"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+            </div>
+          </div>
+          <div class="cal-strip" id="cal-strip" role="group" aria-label="Months"></div>
+          <div class="cal-dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="cal-grid" role="group" aria-label="Days"></div>
+          <div class="cal-legend" id="cal-legend"></div>
+        </div>
+        <p class="ren-note" id="cal-note"></p>
+      </div>
+      <div class="cal-side">
+        <div class="card" id="cal-list"></div>
+      </div>
     </div>
   </section>
 
@@ -620,25 +736,29 @@ var KNOWN_TOTAL = round2(sum(PRICED, monthly));
    Annual plans, memberships and items whose period is not labeled appear once at the amount shown. */
 var WINDOW_END = addMonths(TODAY, 12);   /* exclusive */
 function chargeOnce(s){ return isAnnual(s) || periodUnlabeled(s) || catOf(s) === "Membership"; }
-function buildEvents(){
+function buildEvents(end){
   var ev = [];
   SUBS.forEach(function(s){
     if (s.ends && CANCEL_STATUSES[s.status]) {
       var de = parseDate(s.ends);
-      if (de >= TODAY && de < WINDOW_END) ev.push({date:de, s:s, kind:"ends", amount:null});
+      if (de >= TODAY && de < end) ev.push({date:de, s:s, kind:"ends", amount:null});
     }
     if (!s.renews || !isCurrent(s)) return;
     var base = parseDate(s.renews), n, d;
     if (chargeOnce(s)) {
       n = 0; d = base;
       while (d < TODAY) { n += 12; d = addMonths(base, n); }
-      if (d < WINDOW_END) ev.push({date:d, s:s, kind:"renews", amount: isAnnual(s) ? s.price_annual : monthly(s),
-        annual: isAnnual(s) || catOf(s) === "Membership", unlabeled: periodUnlabeled(s), projected: n > 0});
+      while (d < end) {
+        ev.push({date:d, s:s, kind:"renews", amount: isAnnual(s) ? s.price_annual : monthly(s),
+          annual: isAnnual(s) || catOf(s) === "Membership", unlabeled: periodUnlabeled(s), projected: n > 0});
+        if (periodUnlabeled(s)) break;   /* period unknown: show the one date in the screenshot only */
+        n += 12; d = addMonths(base, n);
+      }
     } else {
       for (n = 0; n < 400; n++) {
         d = addMonths(base, n);
         if (d < TODAY) continue;
-        if (d >= WINDOW_END) break;
+        if (d >= end) break;
         ev.push({date:d, s:s, kind:"renews", amount: monthly(s), projected: n > 0});
       }
     }
@@ -646,7 +766,7 @@ function buildEvents(){
   ev.sort(function(a, b){ return (a.date - b.date) || (a.kind === b.kind ? 0 : (a.kind === "ends" ? 1 : -1)) || a.s.name.localeCompare(b.s.name); });
   return ev;
 }
-var EVENTS = buildEvents();
+var EVENTS = buildEvents(WINDOW_END);
 var NO_DATE_CURRENT = CURRENT.filter(function(s){ return !s.renews && monthly(s); });
 
 function eventRowHTML(e){
@@ -873,6 +993,132 @@ function renderRenewals(){
   }).join("");
 }
 
+/* ---------- Calendar ----------
+   Month grid from the current month through the same month next year (Dec 2026 to Dec 2027).
+   Uses the same event builder as Renewals, with the window run to the end of the last month shown. */
+var CAL_START = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+var CAL_COUNT = 13;
+var CAL_END = addMonths(CAL_START, CAL_COUNT);   /* exclusive */
+var CAL_EVENTS = buildEvents(CAL_END);
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var SOON_DAYS = 7;
+var cal = {i:0, sel:null};
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function isoDay(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function daysAway(d){ return Math.round((d - TODAY) / 864e5); }
+function endSoon(e){ return e.kind === "ends" && daysAway(e.date) <= SOON_DAYS; }
+function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+function miniTile(e){
+  var s = e.s, l = LOGOS[s.id], cls = "tile mini" + (e.kind === "ends" ? " ending" + (endSoon(e) ? " soon" : "") : "");
+  if (l && l.src) return '<span class="' + cls + (l.full ? ' full' : '') + '" style="--tb:' + l.bg + '"><img src="logos/' + esc(l.src) + '" alt=""' + (l.wide ? ' class="wide"' : '') + '></span>';
+  return '<span class="' + cls + ' wm" aria-hidden="true">' + esc(((l && l.text) || s.provider).charAt(0)) + '</span>';
+}
+function dayStats(list){
+  var ch = list.filter(function(e){ return e.kind === "renews"; });
+  return {ch: ch, known: sum(ch, function(e){ return e.amount; }),
+    priced: ch.filter(function(e){ return e.amount !== null; }).length,
+    unk: ch.filter(function(e){ return e.amount === null; }).length,
+    ends: list.filter(function(e){ return e.kind === "ends"; }),
+    soon: list.some(endSoon)};
+}
+function calRowHTML(e){
+  var s = e.s, tags = [], amt, away;
+  var cls = s.status === "active" ? "ok" : (CANCEL_STATUSES[s.status] ? "end" : "share");
+  var word = {canceling:"Canceling", canceled:"Canceled", expiring:"Expiring"}[s.status] || statusLabel(s);
+  tags.push('<span class="chip ' + cls + '"><i></i>' + esc(word) + '</span>');
+  if (e.kind === "ends") {
+    away = daysAway(e.date);
+    var verb = s.status === "expiring" ? "Expires" : "Ends";
+    tags.push('<span class="chip ' + (endSoon(e) ? 'flag-soon' : 'flag-end') + '">' + verb +
+      (endSoon(e) ? (away === 0 ? " today" : away === 1 ? " tomorrow" : " in " + away + " days") : "") + '</span>');
+    amt = '<div class="price"><div class="p none">No charge</div></div>';
+  } else {
+    if (e.annual) tags.push('<span class="chip solid">Annual</span>');
+    if (e.unlabeled) tags.push('<span class="chip plain">Period not labeled</span>');
+    if (e.projected) tags.push('<span class="chip plain">Projected</span>');
+    amt = '<div class="price"><div class="p' + (e.amount === null ? ' none' : '') + '">' +
+      (e.amount === null ? "Price not in screenshot" : esc(money(e.amount))) + '</div>' +
+      (e.annual && e.amount !== null ? '<div class="ps">per year</div>' : '') +
+      (typeof s.charged === "number" ? '<div class="ps">' + esc(money(s.charged)) + ' w/ tax</div>' : '') + '</div>';
+  }
+  return '<li class="row' + (e.annual && e.amount ? ' big' : '') + '">' + logoHTML(s, true) +
+    '<div class="main"><div class="name">' + esc(s.name) + '</div>' +
+    '<div class="meta"><span class="chips">' + tags.join("") + '</span></div></div>' + amt + '</li>';
+}
+function renderCalendar(){
+  var first = addMonths(CAL_START, cal.i), y = first.getFullYear(), m = first.getMonth();
+  var dim = new Date(y, m + 1, 0).getDate();
+  var evs = CAL_EVENTS.filter(function(e){ return e.date.getFullYear() === y && e.date.getMonth() === m; });
+  var byDay = {}, days = [];
+  evs.forEach(function(e){ var k = e.date.getDate(); if (!byDay[k]) { byDay[k] = []; days.push(k); } byDay[k].push(e); });
+  var st = dayStats(evs);
+  if (cal.sel && !(cal.sel.slice(0, 7) === y + "-" + pad2(m + 1) && byDay[+cal.sel.slice(8)])) cal.sel = null;
+
+  document.getElementById("cal-title").textContent = MONTHS_LONG[m] + " " + y;
+  var sub = [money(st.known) + " known", plural(st.ch.length, "charge")];
+  if (st.unk) sub.push(st.unk + " without price");
+  if (st.ends.length) sub.push(plural(st.ends.length, "end date"));
+  document.getElementById("cal-sub").innerHTML = sub.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join(" \u00b7 ");
+  document.getElementById("cal-prev").disabled = cal.i === 0;
+  document.getElementById("cal-next").disabled = cal.i === CAL_COUNT - 1;
+
+  var strip = document.getElementById("cal-strip"), sh = "", i, d;
+  for (i = 0; i < CAL_COUNT; i++) {
+    d = addMonths(CAL_START, i);
+    var showYr = i === 0 || i === CAL_COUNT - 1 || d.getMonth() === 0;
+    sh += '<button type="button" data-i="' + i + '" aria-pressed="' + (i === cal.i) + '" aria-label="' + MONTHS_LONG[d.getMonth()] + ' ' + d.getFullYear() + '">' +
+      MONTHS[d.getMonth()] + (showYr ? '<i>\u2019' + String(d.getFullYear()).slice(2) + '</i>' : '') + '</button>';
+  }
+  strip.innerHTML = sh;
+  var on = strip.querySelector('[aria-pressed="true"]');
+  if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+
+  var g = "", lead = first.getDay(), n;
+  for (n = 0; n < lead; n++) g += '<div class="cd blank"></div>';
+  for (n = 1; n <= dim; n++) {
+    d = new Date(y, m, n);
+    var list = byDay[n], state = (+d === +TODAY ? " today" : "") + (d < TODAY ? " past" : "");
+    if (!list) { g += '<div class="cd' + state + '"><span class="dn">' + n + '</span></div>'; continue; }
+    var ds = dayStats(list), iso = isoDay(d), da, lab = [];
+    if (ds.ch.length) {
+      var yr = ds.ch.some(function(e){ return e.annual; });
+      if (ds.priced) da = '<span class="da">' + esc(money(ds.known)) + (yr ? '<small class="yr">annual</small>' : '') + (ds.unk ? '<small>+ no price</small>' : '') + '</span>';
+      else da = '<span class="da none">' + (yr ? '<small class="yr">annual</small>' : '') + 'no price</span>';
+      if (yr) lab.push("annual plan");
+      lab.push(plural(ds.ch.length, "charge") + (ds.priced ? ", " + money(ds.known) + " known" : "") + (ds.unk ? ", " + ds.unk + " without price" : ""));
+    } else da = '<span class="da ' + (ds.soon ? 'soon' : 'end') + '">' + (ds.ends.length > 1 ? ds.ends.length + ' end' : 'ends') + '</span>';
+    if (ds.ends.length) lab.push(plural(ds.ends.length, "end date"));
+    g += '<button type="button" class="cd' + state + (list.length > 2 ? ' many' : '') + '" data-day="' + iso + '" aria-pressed="' + (cal.sel === iso) + '"' +
+      ' aria-label="' + esc(fmtDL(d) + ": " + list.map(function(e){ return shortName(e.s); }).join(", ") + ". " + lab.join(", ")) + '">' +
+      '<span class="dn">' + n + '</span><span class="dt">' + list.slice(0, 3).map(miniTile).join("") +
+      (list.length > 3 ? '<span class="more">+' + (list.length - 3) + '</span>' : '') + '</span>' + da + '</button>';
+  }
+  document.getElementById("cal-grid").innerHTML = g;
+
+  var head = '<div class="cal-lh"><div class="mt"><h3>' + MONTHS_LONG[m] + ' ' + y + '</h3>' +
+    (cal.i === 0 && TODAY.getDate() > 1 ? '<span class="part">from ' + esc(fmtD(TODAY)) + '</span>' : '') +
+    (st.ch.some(function(e){ return e.annual; }) ? '<span class="chips"><span class="chip solid">' + st.ch.filter(function(e){ return e.annual; }).length + ' annual</span></span>' : '') + '</div>' +
+    '<div class="ms"><b>' + money(st.known) + '</b><span>known' + (st.unk ? ', ' + st.unk + ' without price' : '') + '</span></div></div>';
+  var body = days.length ? '<ol class="tl">' + days.map(function(k){
+    var list = byDay[k], ds = dayStats(list), dd = new Date(y, m, k), iso = isoDay(dd);
+    var right = ds.ch.length > 1 && ds.priced ? money(ds.known) + (ds.unk ? " + no price" : "") : "";   /* day total only when it adds something */
+    return '<li class="tl-day' + (ds.ends.length ? (ds.soon ? ' soon' : ' end') : '') + (cal.sel === iso ? ' sel' : '') + '" id="cal-d-' + iso + '"><i class="dot"></i>' +
+      '<div class="tl-dh"><div>' + DOW[dd.getDay()] + ', ' + esc(fmtD(dd)) + (+dd === +TODAY ? ' \u00b7 today' : '') + '</div><span>' + esc(right) + '</span></div>' +
+      '<ul class="rows">' + list.map(calRowHTML).join("") + '</ul></li>';
+  }).join("") + '</ol>' : '<p class="empty">No renewals or end dates this month.</p>';
+  document.getElementById("cal-list").innerHTML = head + body;
+}
+function renderCalendarStatic(){
+  var last = addDays(CAL_END, -1);
+  document.getElementById("cal-legend").innerHTML =
+    '<span><i></i>Today</span><span><i class="e"></i>End date, no charge</span>' +
+    '<span><i class="s"></i>Ends within ' + SOON_DAYS + ' days</span><span>Amount = that day\u2019s known total</span>';
+  document.getElementById("cal-note").textContent =
+    "Tap a day to highlight it in the list. Monthly plans repeat on the same day each month from the screenshot date, through " + fmtDL(last) + " (marked Projected in the list). " +
+    "Annual plans and memberships show once at their real annual amount. Items with no period label show once at the amount shown. " +
+    (NO_DATE_CURRENT.length ? NO_DATE_CURRENT.map(function(s){ return shortName(s) + " (" + money(monthly(s)) + "/mo)"; }).join(" and ") + " have no charge date in the screenshots and are not on the calendar." : "");
+}
+
 /* ---------- Connections ---------- */
 function isPairLink(l){ return /overlap|both/i.test(l.label); }
 function buildChains(){
@@ -1080,7 +1326,7 @@ function renderCalc(){
 }
 
 /* ---------- tabs ---------- */
-var TABS = ["overview","subscriptions","renewals","connections","insights","planner"];
+var TABS = ["overview","subscriptions","renewals","calendar","connections","insights","planner"];
 var currentTab = "overview";
 function showTab(name, focus){
   if (TABS.indexOf(name) < 0) name = "overview";
@@ -1134,6 +1380,22 @@ document.getElementById("mchart").addEventListener("click", function(e){
   var y = m.getBoundingClientRect().top + window.pageYOffset - 64;
   try { window.scrollTo({top:y, behavior:"smooth"}); } catch(err){ window.scrollTo(0, y); }
 });
+function calGo(i){ cal.i = Math.max(0, Math.min(CAL_COUNT - 1, i)); cal.sel = null; renderCalendar(); }
+document.getElementById("cal-prev").addEventListener("click", function(){ calGo(cal.i - 1); });
+document.getElementById("cal-next").addEventListener("click", function(){ calGo(cal.i + 1); });
+document.getElementById("cal-strip").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-i]"); if (b) calGo(+b.getAttribute("data-i"));
+});
+document.getElementById("cal-grid").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-day]"); if (!b) return;
+  var iso = b.getAttribute("data-day");
+  cal.sel = cal.sel === iso ? null : iso;
+  renderCalendar();
+  var again = document.querySelector('#cal-grid [data-day="' + iso + '"]');
+  if (again) again.focus({preventScroll:true});
+  var row = cal.sel && document.getElementById("cal-d-" + iso);
+  if (row && row.scrollIntoView) { try { row.scrollIntoView({block:"nearest", behavior:"smooth"}); } catch(err){} }
+});
 document.getElementById("reset").addEventListener("click", function(){
   SUBS.forEach(function(s){ state[s.id] = isCurrent(s); });
   saveState(); renderBoard(); renderCalc();
@@ -1146,12 +1408,14 @@ loadState();
 renderOverview();
 renderSubs();
 renderRenewals();
+renderCalendarStatic();
 renderConnections();
 renderInsights();
 renderBoard();
 renderCalc();
 var initial = location.hash.slice(1);
 showTab(TABS.indexOf(initial) >= 0 ? initial : "overview");
+renderCalendar();   /* after the tab is visible so the month strip can centre itself */
 })();
 </script>
 </body>
