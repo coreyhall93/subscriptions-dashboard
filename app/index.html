@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1412" media="(prefers-color-scheme: dark)">
 <title>Subscriptions</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.css">
 <style>
 :root{
   --bg:#F3F0E8; --surface:#FFFFFF; --inset:#F6F4EE; --ink:#1A1813; --ink-2:#5F5A4F; --ink-3:#8C8679;
@@ -16,7 +18,7 @@
   --ok:#1F9D6B; --end:#C4741A; --end-soft:#FBEEDD; --end-ink:#8A4D0B; --share:#5A7BB8; --neg:#B3402E; --neg-soft:#F9E7E2;
   --shadow:0 1px 2px rgba(40,32,12,.05), 0 10px 28px -16px rgba(40,32,12,.18);
   --seg-on:#FFFFFF; --r-card:22px; --r-in:14px;
-  --font: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Geist Variable", "Geist", "Geist Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -29,7 +31,8 @@
   }
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;font-family:var(--font)}
+button,input,select,textarea,summary,blockquote,h1,h2,h3{font-family:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 body.tab-planner{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
 [hidden]{display:none !important}
@@ -283,8 +286,9 @@ body.tab-planner .calc{display:block;position:fixed;left:0;right:0;bottom:0;z-in
 .cal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 10px}
 .cal-head .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .cal-head h2{font-size:26px;font-weight:760;letter-spacing:-.035em;line-height:1.15;margin-top:4px}
-.cal-head .range{font-size:13px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
-.cal-head .range span{white-space:nowrap}
+.cal-head .range{font-size:13px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 13px;overflow:hidden}
+.cal-head .range span{white-space:nowrap;position:relative}
+.cal-head .range span+span::before{content:"\00b7";position:absolute;left:-9px}  /* separator sits in the gap; clipped when its item starts a new line */
 .cal-nav{display:flex;gap:6px;flex:none}
 .cal-nav button{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:var(--inset);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .cal-nav button:disabled{opacity:.35;cursor:default}
@@ -297,32 +301,36 @@ body.tab-planner .calc{display:block;position:fixed;left:0;right:0;bottom:0;z-in
 .cal-strip button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
 .cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .cal-dow{margin-top:12px;padding-bottom:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
-.cd{appearance:none;border:0;margin:0;font:inherit;color:inherit;background:transparent;border-radius:11px;min-height:68px;padding:5px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cd{appearance:none;border:0;margin:0;font:inherit;color:inherit;background:transparent;border-radius:11px;min-height:40px;padding:5px 1px 7px;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;text-align:center}
 button.cd{background:var(--inset);cursor:pointer}
 button.cd:hover{background:color-mix(in srgb, var(--accent-soft) 60%, var(--inset))}
 button.cd[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cd .dh{display:flex;justify-content:center;align-items:center;gap:4px}
 .cd .dn{font-size:12px;font-weight:650;line-height:18px;min-width:18px;height:18px;text-align:center;border-radius:9px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 button.cd .dn{color:var(--ink)}
 .cd.past .dn{opacity:.4}
 .cd.today .dn{background:var(--accent);color:var(--surface);padding:0 5px}
-.cd .dt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px}
-.tile.mini{--s:17px;font-size:10px}
-.cd.many .tile.mini{--s:12px;font-size:8px}
-.tile.mini.ending{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--end)}
-.tile.mini.ending.soon{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--neg)}
-.cd .dt:has(.ending){gap:6px}
-.cd .more{font-size:9px;font-weight:700;color:var(--ink-2)}
-.cd .da{margin-top:auto;font-size:9px;font-weight:680;letter-spacing:-.02em;line-height:1.2;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cd .da small{display:block;font-size:inherit;font-weight:600;color:var(--ink-3)}
-.cd .da small.yr{color:var(--accent-ink);font-weight:700}
-.cd .da.none{font-weight:600;color:var(--ink-3)}
-.cd .da.end{color:var(--end-ink)}
-.cd .da.soon{color:var(--neg)}
+.cd .dtot{display:none;font-size:11px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* one subscription on one day: logo tile + short name + amount. Same tile, name and colour wherever it appears. */
+.ce{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.ce+.ce{border-top:1px solid var(--line-2);padding-top:6px}
+.ce .ct{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.ce .cn{font-size:9px;font-weight:680;line-height:1.12;letter-spacing:-.02em;color:var(--ink);max-width:100%}
+.ce .cn.long{font-size:8px;letter-spacing:-.035em}
+.ce .ca{font-size:8.5px;font-weight:550;line-height:1.2;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.ce .cy{display:block;font-size:7.5px;font-weight:750;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
+.ce.end .ca{color:var(--end-ink);font-weight:750}
+.ce.soon .ca{color:var(--neg)}
+.tile.mini{--s:20px;font-size:11px}
+.tile.mini.wm{font-weight:750}
+.ce.end .tile.mini{box-shadow:0 0 0 1.5px var(--inset),0 0 0 3px var(--end)}
+.ce.soon .tile.mini{box-shadow:0 0 0 1.5px var(--inset),0 0 0 3px var(--neg)}
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 10px 2px;font-size:12px;color:var(--ink-2);line-height:1.3}
 .cal-legend span{display:inline-flex;align-items:center;gap:6px}
 .cal-legend i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .cal-legend i.e{background:none;box-shadow:inset 0 0 0 2px var(--end);border-radius:3px}
 .cal-legend i.s{background:none;box-shadow:inset 0 0 0 2px var(--neg);border-radius:3px}
+.cal-legend b{font-size:9px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
 .cal-side{margin-top:12px}
 .cal-lh{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line)}
 .cal-lh .mt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
@@ -353,17 +361,33 @@ button.cd .dn{color:var(--ink)}
   .cal-head h2{font-size:30px}
   .cal-dow,.cal-grid{gap:5px}
   .cal-dow{font-size:11.5px}
-  .cd{min-height:88px;padding:7px 4px 8px;border-radius:14px;gap:6px}
+  .cd{min-height:64px;padding:7px 3px 9px;border-radius:14px;gap:8px}
   .cd .dn{font-size:13px;line-height:20px;height:20px;min-width:20px;border-radius:10px}
-  .tile.mini{--s:24px;font-size:13px}
-  .cd.many .tile.mini{--s:20px;font-size:11px}
-  .cd .da,.cd .more{font-size:12px}
+  .tile.mini{--s:26px;font-size:13px}
+  .ce{gap:4px}
+  .ce .cn,.ce .cn.long{font-size:11.5px;letter-spacing:-.015em}
+  .ce .ca{font-size:11px}
+  .ce .cy{font-size:9px}
 }
 @media (min-width:1000px){
-  .cal-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
-  .cal-side{margin-top:0}
+  /* wide: full mini-rows in each day cell, list in two columns under the grid */
+  .cd{min-height:112px;padding:8px 6px 6px;gap:5px;text-align:left}
+  .cd .dh{justify-content:space-between;padding:0 3px 1px}
+  .cd .dtot{display:inline}
+  .ce{flex-direction:row;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:9px;background:color-mix(in srgb, var(--tb, var(--ink-3)) 9%, var(--surface));box-shadow:inset 3px 0 0 color-mix(in srgb, var(--tb, var(--ink-3)) 82%, var(--ink))}
+  .ce+.ce{border-top:0;padding-top:6px}
+  .ce .ct{align-items:flex-start;flex:1}
+  .ce .cn,.ce .cn.long{font-size:12.5px;font-weight:650;line-height:1.2}
+  .ce .ca{font-size:11.5px;margin-top:1px}
+  .ce .ca .cy{display:inline;margin-left:5px}
+  .tile.mini{--s:24px;font-size:12px}
+  .ce.end,.ce.soon{background:var(--end-soft);box-shadow:inset 3px 0 0 var(--end)}
+  .ce.soon{background:var(--neg-soft);box-shadow:inset 3px 0 0 var(--neg)}
+  .ce.end .tile.mini,.ce.soon .tile.mini{box-shadow:inset 0 0 0 1px rgba(128,128,128,.16)}
+  .tl{columns:2;column-gap:0;padding-bottom:12px}
+  .tl-day{break-inside:avoid}
+  .tl-day::before{display:none}
 }
-
 footer{margin:36px 4px 20px;font-size:12px;color:var(--ink-3);line-height:1.5;max-width:80ch}
 
 @media (min-width:700px){
@@ -1008,10 +1032,30 @@ function isoDay(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" 
 function daysAway(d){ return Math.round((d - TODAY) / 864e5); }
 function endSoon(e){ return e.kind === "ends" && daysAway(e.date) <= SOON_DAYS; }
 function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
-function miniTile(e){
-  var s = e.s, l = LOGOS[s.id], cls = "tile mini" + (e.kind === "ends" ? " ending" + (endSoon(e) ? " soon" : "") : "");
-  if (l && l.src) return '<span class="' + cls + (l.full ? ' full' : '') + '" style="--tb:' + l.bg + '"><img src="logos/' + esc(l.src) + '" alt=""' + (l.wide ? ' class="wide"' : '') + '></span>';
-  return '<span class="' + cls + ' wm" aria-hidden="true">' + esc(((l && l.text) || s.provider).charAt(0)) + '</span>';
+/* Short display names for the grid cells (labels only, not data). Falls back to the full name. */
+var CAL_NAME = {
+  "claude-max":"Claude", "muse-code-power":"Muse Code", "chatgpt-pro":"ChatGPT", "x-premium":"X Premium", "muse-power":"Muse Power",
+  "google-ai-pro":"Google AI", "youtube-premium-family":"YouTube", "youtube-premium-lite":"YouTube Lite", "applecare-one":"AppleCare",
+  "apple-music":"Apple Music", "verizon-apple-music":"Verizon", "apple-tv-peacock":"Apple TV", "bear-pro":"Bear", "crouton":"Crouton",
+  "dazz-pro":"Dazz", "halide":"Halide", "icloud-plus":"iCloud+", "lose-it":"Lose It!", "moonlitt":"Moonlitt", "structured-pro":"Structured",
+  "netflix-premium":"Netflix", "disney-hulu-max":"Disney+", "flohockey":"FloHockey", "hurricanes-network":"Hurricanes",
+  "prime-video-ultra":"Prime Video", "sams-club-plus":"Sam\u2019s Club", "walmart-plus":"Walmart+", "paramount-plus":"Paramount+"
+};
+function calName(s){ return CAL_NAME[s.id] || shortName(s); }
+function miniTile(s){
+  var l = LOGOS[s.id];
+  if (l && l.src) return '<span class="tile mini' + (l.full ? ' full' : '') + '" style="--tb:' + l.bg + '"><img src="logos/' + esc(l.src) + '" alt=""' + (l.wide ? ' class="wide"' : '') + '></span>';
+  return '<span class="tile mini wm" aria-hidden="true">' + esc(((l && l.text) || s.provider).charAt(0)) + '</span>';
+}
+/* one event inside a day cell: tile + name + amount (or "ends") */
+function cellEvent(e){
+  var s = e.s, l = LOGOS[s.id], nm = calName(s), cls = "ce", amt;
+  var longest = Math.max.apply(null, nm.split(" ").map(function(w){ return w.length; }));
+  if (e.kind === "ends") { cls += " end" + (endSoon(e) ? " soon" : ""); amt = s.status === "expiring" ? "expires" : "ends"; }
+  else amt = e.amount === null ? "no price" : money(e.amount);
+  return '<span class="' + cls + '"' + (l && l.bg ? ' style="--tb:' + l.bg + '"' : '') + '>' + miniTile(s) +
+    '<span class="ct"><span class="cn' + (longest > 8 ? ' long' : '') + '">' + esc(nm) + '</span>' +
+    '<span class="ca">' + esc(amt) + (e.annual ? ' <span class="cy">annual</span>' : '') + '</span></span></span>';
 }
 function dayStats(list){
   var ch = list.filter(function(e){ return e.kind === "renews"; });
@@ -1058,7 +1102,7 @@ function renderCalendar(){
   var sub = [money(st.known) + " known", plural(st.ch.length, "charge")];
   if (st.unk) sub.push(st.unk + " without price");
   if (st.ends.length) sub.push(plural(st.ends.length, "end date"));
-  document.getElementById("cal-sub").innerHTML = sub.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join(" \u00b7 ");
+  document.getElementById("cal-sub").innerHTML = sub.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join("");
   document.getElementById("cal-prev").disabled = cal.i === 0;
   document.getElementById("cal-next").disabled = cal.i === CAL_COUNT - 1;
 
@@ -1078,20 +1122,17 @@ function renderCalendar(){
   for (n = 1; n <= dim; n++) {
     d = new Date(y, m, n);
     var list = byDay[n], state = (+d === +TODAY ? " today" : "") + (d < TODAY ? " past" : "");
-    if (!list) { g += '<div class="cd' + state + '"><span class="dn">' + n + '</span></div>'; continue; }
-    var ds = dayStats(list), iso = isoDay(d), da, lab = [];
+    if (!list) { g += '<div class="cd' + state + '"><span class="dh"><span class="dn">' + n + '</span></span></div>'; continue; }
+    var ds = dayStats(list), iso = isoDay(d), lab = [];
     if (ds.ch.length) {
-      var yr = ds.ch.some(function(e){ return e.annual; });
-      if (ds.priced) da = '<span class="da">' + esc(money(ds.known)) + (yr ? '<small class="yr">annual</small>' : '') + (ds.unk ? '<small>+ no price</small>' : '') + '</span>';
-      else da = '<span class="da none">' + (yr ? '<small class="yr">annual</small>' : '') + 'no price</span>';
-      if (yr) lab.push("annual plan");
+      if (ds.ch.some(function(e){ return e.annual; })) lab.push("annual plan");
       lab.push(plural(ds.ch.length, "charge") + (ds.priced ? ", " + money(ds.known) + " known" : "") + (ds.unk ? ", " + ds.unk + " without price" : ""));
-    } else da = '<span class="da ' + (ds.soon ? 'soon' : 'end') + '">' + (ds.ends.length > 1 ? ds.ends.length + ' end' : 'ends') + '</span>';
+    }
     if (ds.ends.length) lab.push(plural(ds.ends.length, "end date"));
-    g += '<button type="button" class="cd' + state + (list.length > 2 ? ' many' : '') + '" data-day="' + iso + '" aria-pressed="' + (cal.sel === iso) + '"' +
+    g += '<button type="button" class="cd' + state + '" data-day="' + iso + '" aria-pressed="' + (cal.sel === iso) + '"' +
       ' aria-label="' + esc(fmtDL(d) + ": " + list.map(function(e){ return shortName(e.s); }).join(", ") + ". " + lab.join(", ")) + '">' +
-      '<span class="dn">' + n + '</span><span class="dt">' + list.slice(0, 3).map(miniTile).join("") +
-      (list.length > 3 ? '<span class="more">+' + (list.length - 3) + '</span>' : '') + '</span>' + da + '</button>';
+      '<span class="dh"><span class="dn">' + n + '</span>' + (ds.priced > 1 ? '<span class="dtot">' + esc(money(ds.known)) + '</span>' : '') + '</span>' +
+      list.map(cellEvent).join("") + '</button>';
   }
   document.getElementById("cal-grid").innerHTML = g;
 
@@ -1111,10 +1152,10 @@ function renderCalendar(){
 function renderCalendarStatic(){
   var last = addDays(CAL_END, -1);
   document.getElementById("cal-legend").innerHTML =
-    '<span><i></i>Today</span><span><i class="e"></i>End date, no charge</span>' +
-    '<span><i class="s"></i>Ends within ' + SOON_DAYS + ' days</span><span>Amount = that day\u2019s known total</span>';
+    '<span><i></i>Today</span><span><i class="e"></i>Ends or expires, no charge</span>' +
+    '<span><i class="s"></i>Ends within ' + SOON_DAYS + ' days</span><span><b>Annual</b>Yearly plan at its full yearly amount</span>';
   document.getElementById("cal-note").textContent =
-    "Tap a day to highlight it in the list. Monthly plans repeat on the same day each month from the screenshot date, through " + fmtDL(last) + " (marked Projected in the list). " +
+    "Each day shows the subscriptions that renew or end on it, by logo and name. Tap a day to highlight it in the list. Monthly plans repeat on the same day each month from the screenshot date, through " + fmtDL(last) + " (marked Projected in the list). " +
     "Annual plans and memberships show once at their real annual amount. Items with no period label show once at the amount shown. " +
     (NO_DATE_CURRENT.length ? NO_DATE_CURRENT.map(function(s){ return shortName(s) + " (" + money(monthly(s)) + "/mo)"; }).join(" and ") + " have no charge date in the screenshots and are not on the calendar." : "");
 }
